@@ -6,16 +6,51 @@
 # app; Ubuntu builds the IBus engine + GTK settings dialog.
 name: CI
 
+# `push:` with no filter also fired for every branch, so a pull request's
+# head ran this workflow twice on the same commit — once for the push and
+# once for the pull request. Two of everything, including two macOS
+# runners, which are the scarcest of the three.
+#
+# The consequence to know: a branch pushed **without** a pull request now
+# gets no CI at all. Open the pull request and it runs.
 on:
   push:
+    branches: [main]
+    # Without this, restricting `branches` would stop tags triggering CI
+    # at all, and a tag is the one push that most deserves all three.
+    tags: ["v*"]
   pull_request:
+
+# A new push to a pull request makes the run in flight pointless; cancel
+# it rather than leave it holding runners. Not for main or a tag, where
+# the run is the record of that commit.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build-and-test:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, ubuntu-latest, macos-latest]
+        # macOS only on pull requests and tags. GitHub's hosted macOS
+        # pool is the one that keeps a job queued until it is cancelled
+        # (and once handed this repository a runner and took it back),
+        # so it is not spent on pushes to main, which carry a commit a
+        # pull request has already tested on all three.
+        #
+        # `build-and-test (macos-latest)` stays a required check on main:
+        # required checks are evaluated on a pull request's head, and the
+        # pull_request event still produces it under the same name.
+        #
+        # Every line below is indented the same: in a folded scalar a
+        # more-indented line keeps its newline, and the expression has to
+        # reach GitHub as one line.
+        os: >-
+          ${{ (github.event_name == 'pull_request'
+          || startsWith(github.ref, 'refs/tags/'))
+          && fromJSON('["windows-latest", "ubuntu-latest", "macos-latest"]')
+          || fromJSON('["windows-latest", "ubuntu-latest"]') }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
