@@ -28,15 +28,33 @@
 
 namespace {
 
+// Renders at 2x so stem alignment and stroke quality are inspectable at a
+// glance — matches the Linux harness (tools/linux/candidate_preview.cc).
+constexpr CGFloat kScale = 2.0;
+
 void SavePNG(NSView* view, NSString* path) {
-  NSBitmapImageRep* rep =
-      [view bitmapImageRepForCachingDisplayInRect:view.bounds];
-  [view cacheDisplayInRect:view.bounds toBitmapImageRep:rep];
+  const NSRect bounds = view.bounds;
+  // A manually sized bitmap rep: its pixel dimensions are 2x the view's
+  // points, so cacheDisplayInRect draws the panel at 2x backing density.
+  NSBitmapImageRep* rep = [[NSBitmapImageRep alloc]
+      initWithBitmapDataPlanes:NULL
+                    pixelsWide:static_cast<NSInteger>(bounds.size.width * kScale)
+                    pixelsHigh:static_cast<NSInteger>(bounds.size.height * kScale)
+                 bitsPerSample:8
+               samplesPerPixel:4
+                      hasAlpha:YES
+                      isPlanar:NO
+                colorSpaceName:NSDeviceRGBColorSpace
+                   bytesPerRow:0
+                  bitsPerPixel:0];
+  rep.size = bounds.size;  // Points; the extra pixels give the 2x density.
+  [view cacheDisplayInRect:bounds toBitmapImageRep:rep];
   NSData* png = [rep representationUsingType:NSBitmapImageFileTypePNG
                                   properties:@{}];
   [png writeToFile:path atomically:YES];
-  NSLog(@"wrote %@ (%.0f x %.0f)", path, view.bounds.size.width,
-        view.bounds.size.height);
+  NSLog(@"wrote %@ (%ld x %ld px)", path,
+        static_cast<long>(rep.pixelsWide),
+        static_cast<long>(rep.pixelsHigh));
 }
 
 }  // namespace

@@ -28,11 +28,14 @@ preedit — the composition as typed:
 |---|---|
 | ![Paiza candidate panel on Linux, light palette](docs/images/candidates-linux-light.png) | ![Paiza candidate panel on Linux, dark palette](docs/images/candidates-linux-dark.png) |
 
-**macOS** (Core Text) — *not captured yet.* The panel is built and its
-tests pass in CI on every change, but nobody has run the IME on a Mac, so
-there is no honest screenshot to put here rather than a borrowed one.
-`tools/macos/panel_preview.mm` is the harness that would produce it; see
-"What is verified, and where" in `CLAUDE.md`.
+**macOS** (Core Text), light and dark palettes, rendered at 2x. Captured
+on an Apple Silicon-era build of macOS via `tools/macos/panel_preview.mm`
+— the same offscreen harness the Linux shots use, running the real
+`candidate_panel.mm` Core Text drawing code (no IME install, no host app):
+
+| Light | Dark |
+|---|---|
+| ![Paiza candidate panel on macOS, light palette](docs/images/candidates-macos-light.png) | ![Paiza candidate panel on macOS, dark palette](docs/images/candidates-macos-dark.png) |
 
 All of these are reproducible without installing the IME. On Windows,
 `PaizaService.exe --preview-candidates` shows the real candidate window
@@ -42,14 +45,19 @@ to a plain image surface — no display, no ibus, no GTK — so they also run
 in CI and containers:
 
 ```bash
+# Linux
 cmake --build build --target paiza_candidate_preview
 OUT_DIR=/tmp PAIZA_INPUT=sa ./build/bin/paiza_candidate_preview
+
+# macOS
+cmake --build build --target paiza_panel_preview
+OUT_DIR=/tmp PAIZA_INPUT=sa ./build/bin/paiza_panel_preview
 ```
 
-That writes `panel_light.png`, `panel_dark.png`, `panel_page2.png` and
-`panel_spine.png` — the last being a debug overlay that draws a reference
-line per column so stem alignment can be verified. See docs/linux-port.md
-and docs/macos-port.md.
+That writes `panel_light.png`, `panel_dark.png` and `panel_page2.png`
+(the Linux harness also writes `panel_spine.png`, a debug overlay that
+draws a reference line per column so stem alignment can be verified). Both
+harnesses render at 2x. See docs/linux-port.md and docs/macos-port.md.
 
 ### The ZCode profile
 
