@@ -51,8 +51,12 @@ them. `docs/input-profiles.md` §8 has the table.
 ## What is verified, and where — read this before claiming anything works
 
 CI (`build-and-test` on windows-latest, ubuntu-latest, macos-latest) builds
-and runs the portable tests on all three. Beyond that the three platforms
-are **not** equally exercised, and the gap is not visible from the code:
+and runs the portable tests on all three — **macOS only on pull requests
+and tags**, because GitHub's hosted macOS pool leaves jobs queued until
+they are cancelled; a push straight to main runs the other two. So a
+commit that reaches main without a pull request has never been built on
+macOS. Beyond that the three platforms are **not** equally exercised, and
+the gap is not visible from the code:
 
 | | Portable tests | Front-end compiled | Ever actually run |
 |---|---|---|---|
