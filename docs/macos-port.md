@@ -1,9 +1,11 @@
 # macOS port guide (InputMethodKit)
 
 Status: candidate panel v2 (vertical Mongolian) and the settings window
-are implemented and were visually verified via an offscreen render
-harness on macOS (see the feature-parity table). Still **never run as an
-installed input method on a device** — the Info.plist mode dict and caret
+are implemented. The full tree builds on a real Mac (Xcode toolchain) with
+all unit tests green, and the candidate panel was captured there via the
+offscreen harness (`tools/macos/panel_preview.mm`) — those are the
+screenshots in the README. Still **never run as an installed input method
+in a host application on a device** — the Info.plist mode dict and caret
 rect are the known bring-up risks below.
 
 ## Architecture
